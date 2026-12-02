@@ -1,0 +1,20 @@
+name: Build iOS
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q Masrofi-iOS-Project.zip
+      - run: brew install xcodegen
+      - run: cd MasrofiIOS && xcodegen generate
+      - run: |
+          cd MasrofiIOS
+          xcodebuild -project Masrofi.xcodeproj -scheme Masrofi -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+          mkdir Payload
+          cp -r build/Build/Products/Release-iphoneos/Masrofi.app Payload/
+          zip -qr Masrofi.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Masrofi-IPA
+          path: MasrofiIOS/Masrofi.ipa
